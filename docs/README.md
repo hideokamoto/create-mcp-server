@@ -49,7 +49,7 @@ wrangler login
 3. ビルドしてデプロイ:
 ```bash
 pnpm run build
-npx wrangler deploy
+npx wrangler deploy --name docs-create-mcp-server
 ```
 
 詳細は `DEPLOYMENT.md` を参照してください。
@@ -93,7 +93,7 @@ docs/
 
 - **Astro**: 静的サイトジェネレーター
 - **Cloudflare Workers**: Static Assets機能を使用
-- **GitHub Actions**: 自動ビルド＆デプロイ
+- **Cloudflare Workers Builds**: 自動ビルド＆デプロイ
 
 ## 注意事項
 
@@ -102,6 +102,6 @@ docs/
 ## デプロイURL
 
 デプロイ後、以下のURLでアクセス可能：
-- `https://create-mcp-tools-docs.<your-subdomain>.workers.dev`
+- `https://docs-create-mcp-server.<your-subdomain>.workers.dev`
 
 カスタムドメインの設定方法は `DEPLOYMENT.md` を参照。
