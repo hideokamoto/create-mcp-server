@@ -4,64 +4,21 @@
 
 ## 自動デプロイ（推奨）
 
-GitHub Actionsを使用した自動デプロイが設定されています。
+公開は Cloudflare Workers Builds が行います。`main` ブランチにプッシュすると、`docs/` をルートディレクトリとしてビルドし、Worker `docs-create-mcp-server` にデプロイします。結果はコミットの「Workers Builds: docs-create-mcp-server」チェックで確認できます。
 
-### トリガー条件
+リリースの公開だけでは再ビルドされません。リリース情報は次に `main` へプッシュしたときに更新されます。
 
-以下のタイミングで自動的にビルド&デプロイが実行されます：
-
-- `main`ブランチへのプッシュ
-- 新しいリリースの公開
-- 手動トリガー（GitHub Actionsページから）
-
-### 初回セットアップ
-
-1. **Cloudflare API トークンを取得**
-   - Cloudflare Profile > API Tokens
-   - Create Token > "Edit Cloudflare Workers" テンプレートを選択
-   - Account Resources: 該当アカウントを選択
-   - Zone Resources: All zones (または特定のゾーン)
-   - トークンをコピー
-
-2. **GitHubシークレットを設定**
-
-   リポジトリの Settings > Secrets and variables > Actions で以下を追加:
-
-   - `CLOUDFLARE_API_TOKEN`: 上記で作成したAPIトークン
-   - `CLOUDFLARE_ACCOUNT_ID`: CloudflareのAccount ID
-     - ダッシュボードのURLから取得: `dash.cloudflare.com/[Account ID]`
-
-3. **設定ファイルの確認**
-
-   `docs/wrangler.toml` の内容を確認:
-   ```toml
-   name = "create-mcp-tools-docs"  # 任意の名前に変更可能
-   compatibility_date = "2024-01-01"
-
-   [assets]
-   directory = "dist"
-   not_found_handling = "404-page"
-   ```
-
-4. **完了！**
-
-   これで、`main`ブランチへのプッシュや新しいリリースの公開時に、自動的にドキュメントサイトが更新されます。
+設定（対象ブランチ、ビルドコマンド、環境変数）は Cloudflare Dashboard の Workers & Pages > docs-create-mcp-server > Settings > Builds にあります。
 
 ## 手動デプロイ
 
-### 方法1: GitHub Actionsから手動実行
-
-1. GitHubリポジトリの Actions タブを開く
-2. "Deploy Documentation" ワークフローを選択
-3. "Run workflow" ボタンをクリック
-
-### 方法2: ローカルからWranglerでデプロイ
+`wrangler.toml` の `name` は公開中の Worker 名と異なるため、`--name` を付けます。
 
 ```bash
 cd docs
 pnpm install
 pnpm run build
-npx wrangler deploy
+npx wrangler deploy --name docs-create-mcp-server
 ```
 
 初回は認証が必要です：
@@ -105,14 +62,13 @@ GitHubのリリースノートとREADMEは、ビルド時に自動的に取得�
 2. スコープ: `public_repo` （または読み取り専用でOK）
 3. 環境変数に設定:
    - ローカル開発: `.env` ファイルに `GITHUB_TOKEN=your_token_here`
-   - GitHub Actions: すでに `secrets.GITHUB_TOKEN` が自動的に利用可能
-   - 本番ビルド: Cloudflare Workersの環境変数に設定（オプション）
+   - 本番ビルド: Workers Builds のビルド用の環境変数に設定（オプション）
 
 ## カスタムドメインの設定
 
 ### Workers.devサブドメイン
 
-デプロイ後、自動的に `https://create-mcp-tools-docs.<your-subdomain>.workers.dev` でアクセス可能。
+デプロイ後、自動的に `https://docs-create-mcp-server.<your-subdomain>.workers.dev` でアクセス可能。
 
 ### カスタムドメイン
 
@@ -123,10 +79,10 @@ GitHubのリリースノートとREADMEは、ビルド時に自動的に取得�
      { pattern = "docs.example.com", custom_domain = true }
    ]
    ```
-3. 再デプロイ: `npx wrangler deploy`
+3. `main` にプッシュして再デプロイ
 
 または、Cloudflare Dashboardから設定:
-1. Workers & Pages > create-mcp-tools-docs
+1. Workers & Pages > docs-create-mcp-server
 2. Settings > Triggers > Custom Domains
 3. "Add Custom Domain" でドメインを追加
 
@@ -157,7 +113,7 @@ npx wrangler dev
 
 - Node.jsのバージョンを確認（pnpm 11 は 22.13 以上が必要）
 - `docs/pnpm-lock.yaml` が最新か確認（`pnpm install --frozen-lockfile` が通るか）
-- GitHub Actionsのログを確認
+- Workers Builds のビルドログを確認
 
 ### GitHubデータが取得できない
 
@@ -178,9 +134,7 @@ npx wrangler dev
 Error: A request to the Cloudflare API failed.
 ```
 
-- `CLOUDFLARE_API_TOKEN` が正しく設定されているか確認
-- トークンに必要な権限があるか確認
-- `CLOUDFLARE_ACCOUNT_ID` が正しいか確認
+- `npx wrangler whoami` でログイン中のアカウントと権限を確認
 
 ## コスト
 
