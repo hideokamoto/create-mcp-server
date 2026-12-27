@@ -7,9 +7,14 @@ compatibility: Requires Node.js ^18.17.0 || >=20.1.0, npm and git, plus network 
 
 # create-mcp-tools
 
-`create-mcp-tools` generates a TypeScript MCP server project (an `McpServer` with an example
-notes resource, a `create_note` tool and a `summarize_notes` prompt) from a template, then
-optionally installs dependencies, creates a git commit and registers the server in Claude.app.
+`create-mcp-tools` generates a TypeScript MCP server project from a template, then optionally
+installs dependencies, creates a git commit and registers the server in Claude.app. There are two
+templates:
+
+- `stdio` (default): a local server that a client starts as a process, with an example notes
+  resource, a `create_note` tool and a `summarize_notes` prompt.
+- `cloudflare-workers`: a remote server for Cloudflare Workers that serves Streamable HTTP at
+  `/mcp`, with a `say-hello` tool. It has no authentication.
 
 Running it changes things outside the conversation: it creates a directory, downloads packages
 from the npm registry, creates a git commit and, in interactive mode, can edit Claude.app's
@@ -23,6 +28,7 @@ Check these before proposing a run. Each one maps to a concrete failure:
 - **Node.js `^18.17.0 || >=20.1.0`** (`node -v`). The CLI copies the template with
   `fs.readdir(..., { recursive: true })`, added in v18.17.0 and v20.1.0 (never in v19). The CLI
   refuses to start on other versions.
+  The `cloudflare-workers` template needs Node.js 22.19 or later, because Wrangler does.
 - **npm** on `PATH`. The CLI runs `npm install` in the new directory.
 - **git** with a user identity (`git config user.name` and `git config user.email`). Without
   one, `git commit` fails; the CLI reports the failure but still exits with code 0.
@@ -41,7 +47,11 @@ Check these before proposing a run. Each one maps to a concrete failure:
   key, the `McpServer` name and the Claude.app config key. Suggest a valid npm package name:
   lowercase, no spaces or other non-URL-safe characters, at most 214 characters (npm's
   package.json `name` rules). The CLI does not validate it.
+  With the `cloudflare-workers` template it is also the Worker name, and the CLI exits with
+  code 1 unless it is up to 63 lowercase letters, digits and hyphens.
 - `--description`: defaults to `"A Model Context Protocol server"`.
+- `--template`: `stdio` (default) or `cloudflare-workers`. Use `cloudflare-workers` when the user
+  wants a remote server, for example one that claude.ai or a phone can connect to.
 
 These values come from the user and are put on a shell command line, so quote them as data:
 
@@ -65,9 +75,10 @@ The CLI has no dry-run flag. Do the read-only checks yourself and present the pl
    `npx -y create-mcp-tools@latest --help` (this only downloads the CLI into the npm cache).
 3. Tell the user exactly what the real run will do:
    - create `<directory>/` with `package.json`, `tsconfig.json`, `README.md`, `.gitignore` and
-     `src/index.ts`
+     `src/index.ts` (plus `wrangler.jsonc` with the `cloudflare-workers` template)
    - run `npm install` there (downloads dependencies; the `prepare` script also builds
-     `build/index.js`)
+     `build/index.js`, or generates `worker-configuration.d.ts` with the `cloudflare-workers`
+     template)
    - run `git init`, `git add .` and `git commit -m "initialize"` there
    - not touch Claude.app's config (step 3 runs with `CI=1`)
 4. Run the real command only after the user approves it.
@@ -77,6 +88,8 @@ The CLI has no dry-run flag. Do the read-only checks yourself and present the pl
 ```bash
 CI=1 npx -y create-mcp-tools@latest '<directory>' --name '<name>' --description '<description>'
 ```
+
+Add `--template cloudflare-workers` for a Cloudflare Workers project.
 
 `<directory>`, `<name>` and `<description>` stand for the single-quoted values from step 1.
 
@@ -96,7 +109,8 @@ The exit code is not enough: failures of `npm install` and git initialization ar
 Check:
 
 - the output has no `Failed to run npm install` or git failure messages
-- `<directory>/src/index.ts` and `<directory>/build/index.js` exist
+- `<directory>/src/index.ts` exists, and so does `<directory>/build/index.js`
+  (`<directory>/worker-configuration.d.ts` with the `cloudflare-workers` template)
 - `git -C <directory> log --oneline` shows the `initialize` commit
 
 If `npm install` failed, fix the cause and run `npm install` in the directory. If the commit
@@ -104,7 +118,7 @@ failed because git has no identity, ask the user which identity to use; do not i
 
 ### 5. Optional: register the server in Claude.app
 
-Only do this when the user asks for it, because it edits a file outside the project. The
+This applies to the `stdio` template only. Only do it when the user asks for it, because it edits a file outside the project. The
 interactive CLI writes this entry, which you can reproduce after the user approves:
 
 - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
@@ -128,6 +142,10 @@ existing `mcpServers.<name>` entry.
 
 In the generated project: `npm run build` (or `npm run watch`) to compile, and
 `npm run inspector` to try the server in the MCP Inspector.
+
+With the `cloudflare-workers` template: `npm run dev` to serve `http://localhost:8787/mcp`, and
+`npm run deploy` to publish it. Tell the user that the deployed server has no authentication, so
+anyone who knows the URL can call its tools. Do not deploy without their approval.
 
 ## Safety rules
 

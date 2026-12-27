@@ -1,0 +1,34 @@
+# <%- name %> MCP Server
+
+<%- description %>
+
+A remote MCP server that runs on Cloudflare Workers. It serves Streamable HTTP at `/mcp` and has one example tool, `say-hello`, in `src/index.ts`.
+
+**The server has no authentication.** Once deployed, anyone who knows the URL can call its tools. Add authentication before you add tools that read or change private data.
+
+## Development
+
+```bash
+npm install
+npm run dev
+```
+
+List the tools from another terminal:
+
+```bash
+curl http://localhost:8787/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+Run `npm run typecheck` to check the types. After you change `wrangler.jsonc`, run `npm run types` to regenerate `worker-configuration.d.ts`.
+
+## Deployment
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+The MCP server URL is the deployed URL followed by `/mcp`.

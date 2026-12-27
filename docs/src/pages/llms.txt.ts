@@ -17,6 +17,7 @@ export const GET: APIRoute = () => {
 > create-mcp-tools is a command line tool that scaffolds a TypeScript MCP (Model Context Protocol) server project, then optionally runs npm install, creates an initial git commit and registers the server in Claude.app.
 
 - Run it with \`npx create-mcp-tools <directory> --name <name> --description "<description>"\`. With \`npm create mcp-tools\`, put the options after \`--\`; otherwise npm does not forward them.
+- The default template is a local stdio server. \`--template cloudflare-workers\` creates a remote server for Cloudflare Workers, without authentication.
 - Requires Node.js ${cliPackage.engines.node}.
 - When an agent runs it without a TTY, set \`CI=1\`: there are no prompts, npm install and git initialization always run, and Claude.app's config is never modified.
 - \`npx create-mcp-tools --help\` describes every option, prompt and side effect.

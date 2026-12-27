@@ -2,15 +2,13 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import chalk from "chalk";
-import { Command } from "commander";
-import ejs from "ejs";
+import { Command, Option } from "commander";
 import inquirer from "inquirer";
 import ora from "ora";
 import { isSupportedNodeVersion, NODE_ENGINES_RANGE } from "./node-version.js";
+import { isValidWorkerName, TEMPLATES, type Template, writeTemplate } from "./template.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 function getClaudeConfigDir(): string {
   switch (os.platform()) {
     case "darwin":
@@ -79,7 +77,7 @@ async function updateClaudeConfig(name: string, directory: string) {
 
 async function createServer(
   directory: string,
-  options: { name?: string; description?: string } = {},
+  options: { name?: string; description?: string; template: Template },
 ) {
   // Check if directory already exists
   try {
@@ -92,6 +90,7 @@ async function createServer(
 
   // In CI environments, skip interactive prompts and use defaults
   const isCI = process.env.CI === "true" || process.env.CI === "1";
+  const isWorkers = options.template === "cloudflare-workers";
 
   const questions = [
     {
@@ -113,7 +112,7 @@ async function createServer(
       name: "installForClaude",
       message: "Would you like to install this server for Claude.app?",
       default: true,
-      when: !isCI && (os.platform() === "darwin" || os.platform() === "win32"),
+      when: !isCI && !isWorkers && (os.platform() === "darwin" || os.platform() === "win32"),
     },
     {
       type: "confirm",
@@ -151,6 +150,15 @@ async function createServer(
     description: options.description || answers.description,
   };
 
+  if (isWorkers && !isValidWorkerName(config.name)) {
+    console.log(
+      chalk.red(
+        `Error: '${config.name}' cannot be used as a Worker name. Use up to 63 lowercase letters, digits and hyphens, and do not start or end with a hyphen.`,
+      ),
+    );
+    process.exit(1);
+  }
+
   const spinner = ora("Creating MCP server...").start();
 
   try {
@@ -158,36 +166,7 @@ async function createServer(
     await fs.mkdir(directory);
 
     // Copy template files
-    const templateDir = path.join(__dirname, "../template");
-    const files = await fs.readdir(templateDir, { recursive: true });
-
-    for (const file of files) {
-      const sourcePath = path.join(templateDir, file);
-      const stats = await fs.stat(sourcePath);
-
-      if (!stats.isFile()) continue;
-
-      // Special handling for dot files - remove the leading dot from template name
-      const targetPath = path.join(
-        directory,
-        file.startsWith("dotfile-")
-          ? `.${file.slice(8).replace(".ejs", "")}`
-          : file.replace(".ejs", ""),
-      );
-      const targetDir = path.dirname(targetPath);
-
-      // Create subdirectories if needed
-      await fs.mkdir(targetDir, { recursive: true });
-
-      // Read and process template file
-      let content = await fs.readFile(sourcePath, "utf-8");
-
-      // Use EJS to render the template
-      content = ejs.render(content, config);
-
-      // Write processed file
-      await fs.writeFile(targetPath, content);
-    }
+    await writeTemplate(options.template, directory, config);
 
     spinner.succeed(chalk.green("MCP server created successfully!"));
 
@@ -268,6 +247,11 @@ async function createServer(
     console.log("\nNext steps:");
     console.log(chalk.cyan(`  cd ${directory}`));
     console.log(chalk.cyan("  npm install"));
+    if (isWorkers) {
+      console.log(chalk.cyan(`  npm run dev     ${chalk.reset("# http://localhost:8787/mcp")}`));
+      console.log(chalk.cyan("  npm run deploy\n"));
+      return;
+    }
     console.log(chalk.cyan(`  npm run build  ${chalk.reset("# or: npm run watch")}`));
     console.log(
       chalk.cyan(`  npm link       ${chalk.reset("# optional, to make available globally")}\n`),
@@ -280,11 +264,17 @@ async function createServer(
 }
 
 const HELP_TEXT_AFTER = `
+Templates:
+  stdio               Local server that a client starts as a process (default)
+  cloudflare-workers  Remote server on Cloudflare Workers, served at /mcp.
+                      It has no authentication: once deployed, anyone who
+                      knows the URL can call its tools.
+
 Interactive prompts (skipped when CI=true or CI=1):
   - Server name, only when --name is not given (default: basename of <directory>)
   - Description, only when --description is not given
     (default: "A Model Context Protocol server")
-  - Install for Claude.app, macOS and Windows only: adds
+  - Install for Claude.app, stdio template on macOS and Windows only: adds
     { "command": "node", "args": ["<absolute path>/build/index.js"] } under
     "mcpServers.<name>" in claude_desktop_config.json, asking before replacing
     an existing entry with the same name
@@ -299,6 +289,10 @@ When CI=true or CI=1:
 Notes:
   - The server name is used as the package.json "name" and "bin" key, the
     McpServer name in src/index.ts, and the Claude.app config key.
+  - With the cloudflare-workers template, the server name is also the Worker
+    name: up to 63 lowercase letters, digits and hyphens.
+  - The cloudflare-workers template needs Node.js 22.19 or later,
+    because Wrangler does.
   - Exits with code 1 if <directory> already exists or the files cannot be
     created. Failures of "npm install", git initialization or the Claude.app
     config update are reported but do not change the exit code.
@@ -307,6 +301,7 @@ Notes:
 Examples:
   $ npx create-mcp-tools my-server
   $ npx create-mcp-tools my-server --name my-server --description "My MCP server"
+  $ npx create-mcp-tools my-server --template cloudflare-workers
   $ npm create mcp-tools@latest my-server -- --name my-server
 
   With "npm create" / "npm init", put options after "--"; otherwise npm does
@@ -333,6 +328,9 @@ const program = new Command()
   .option(
     "-d, --description <description>",
     'server description (default: "A Model Context Protocol server"; skips the description prompt)',
+  )
+  .addOption(
+    new Option("-t, --template <template>", "project template").choices(TEMPLATES).default("stdio"),
   )
   .addHelpText("after", HELP_TEXT_AFTER)
   .action(createServer);

@@ -56,7 +56,10 @@ const sanitize = (html: string | undefined) => {
 <span class="command">npm create mcp-tools my-server</span>
 
 <span class="comment"># With options (npm only forwards options after "--")</span>
-<span class="command">npm create mcp-tools my-server -- --name my-server --description "A custom MCP server"</span></pre>
+<span class="command">npm create mcp-tools my-server -- --name my-server --description "A custom MCP server"</span>
+
+<span class="comment"># Create a remote server for Cloudflare Workers</span>
+<span class="command">npm create mcp-tools my-server -- --template cloudflare-workers</span></pre>
       </div>
 
       <p class="section-subtitle">Requires Node.js ^18.17.0 || &gt;=20.1.0. Run <code>npx create-mcp-tools --help</code> to see all options.</p>
@@ -85,7 +88,7 @@ const sanitize = (html: string | undefined) => {
         <div class="step-content">
           <h3>Build & Run</h3>
           <div class="code-block">
-            <pre><span class="comment"># Build once</span>
+            <pre><span class="comment"># stdio template (default): build once</span>
 <span class="command">npm run build</span>
 
 <span class="comment"># Or use watch mode during development</span>
@@ -93,6 +96,13 @@ const sanitize = (html: string | undefined) => {
 
 <span class="comment"># Optional: make it globally available</span>
 <span class="command">npm link</span></pre>
+          </div>
+          <div class="code-block">
+            <pre><span class="comment"># Cloudflare Workers template: serve http://localhost:8787/mcp</span>
+<span class="command">npm run dev</span>
+
+<span class="comment"># Deploy to Cloudflare Workers</span>
+<span class="command">npm run deploy</span></pre>
           </div>
         </div>
       </div>
