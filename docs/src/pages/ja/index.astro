@@ -88,7 +88,7 @@ const sanitize = (html: string | undefined) => {
         <div class="step-content">
           <h3>ビルド & 実行</h3>
           <div class="code-block">
-            <pre><span class="comment"># ビルド（1回のみ）</span>
+            <pre><span class="comment"># stdio のテンプレート（デフォルト）: ビルド（1回のみ）</span>
 <span class="command">npm run build</span>
 
 <span class="comment"># または開発中は watch モードで</span>
@@ -96,6 +96,13 @@ const sanitize = (html: string | undefined) => {
 
 <span class="comment"># オプション: グローバルに利用可能にする</span>
 <span class="command">npm link</span></pre>
+          </div>
+          <div class="code-block">
+            <pre><span class="comment"># Cloudflare Workers のテンプレート: http://localhost:8787/mcp で起動</span>
+<span class="command">npm run dev</span>
+
+<span class="comment"># Cloudflare Workers にデプロイ</span>
+<span class="command">npm run deploy</span></pre>
           </div>
         </div>
       </div>

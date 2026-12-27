@@ -88,7 +88,7 @@ const sanitize = (html: string | undefined) => {
         <div class="step-content">
           <h3>Build & Run</h3>
           <div class="code-block">
-            <pre><span class="comment"># Build once</span>
+            <pre><span class="comment"># stdio template (default): build once</span>
 <span class="command">npm run build</span>
 
 <span class="comment"># Or use watch mode during development</span>
@@ -96,6 +96,13 @@ const sanitize = (html: string | undefined) => {
 
 <span class="comment"># Optional: make it globally available</span>
 <span class="command">npm link</span></pre>
+          </div>
+          <div class="code-block">
+            <pre><span class="comment"># Cloudflare Workers template: serve http://localhost:8787/mcp</span>
+<span class="command">npm run dev</span>
+
+<span class="comment"># Deploy to Cloudflare Workers</span>
+<span class="command">npm run deploy</span></pre>
           </div>
         </div>
       </div>
