@@ -56,7 +56,10 @@ const sanitize = (html: string | undefined) => {
 <span class="command">npm create mcp-tools my-server</span>
 
 <span class="comment"># With options (npm only forwards options after "--")</span>
-<span class="command">npm create mcp-tools my-server -- --name my-server --description "A custom MCP server"</span></pre>
+<span class="command">npm create mcp-tools my-server -- --name my-server --description "A custom MCP server"</span>
+
+<span class="comment"># Create a remote server for Cloudflare Workers</span>
+<span class="command">npm create mcp-tools my-server -- --template cloudflare-workers</span></pre>
       </div>
 
       <p class="section-subtitle">Requires Node.js ^18.17.0 || &gt;=20.1.0. Run <code>npx create-mcp-tools --help</code> to see all options.</p>

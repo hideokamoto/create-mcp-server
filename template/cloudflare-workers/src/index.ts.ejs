@@ -1,0 +1,35 @@
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
+import { z } from "zod";
+
+function createServer() {
+  const server = new McpServer({ name: <%- JSON.stringify(name) %>, version: "0.0.1" });
+
+  server.registerTool(
+    "say-hello",
+    {
+      description: "Say hello to the user",
+      inputSchema: {
+        name: z.string(),
+      },
+    },
+    async ({ name }) => ({
+      content: [
+        {
+          type: "text",
+          text: `Hello, ${name}!`,
+        },
+      ],
+    }),
+  );
+
+  return server;
+}
+
+const handler = createMcpHandler(createServer, { route: "/mcp" });
+
+export default {
+  fetch(request, env, ctx) {
+    return handler(request, env, ctx);
+  },
+} satisfies ExportedHandler<Env>;

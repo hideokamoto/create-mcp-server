@@ -18,6 +18,9 @@ npm create mcp-tools my-server -- --name my-server --description "A custom MCP s
 
 # Or run the CLI directly
 npx create-mcp-tools my-server --name my-server --description "A custom MCP server"
+
+# Create a remote server for Cloudflare Workers
+npx create-mcp-tools my-server --template cloudflare-workers
 ```
 
 After creating your server:
@@ -33,6 +36,18 @@ npm run watch    # Start TypeScript compiler in watch mode
 # optional
 npm link         # Make your server binary globally available
 ```
+
+### Cloudflare Workers template
+
+`--template cloudflare-workers` creates a remote server that serves Streamable HTTP at `/mcp`. It needs Node.js 22.19 or later, because Wrangler does.
+
+```bash
+cd my-server
+npm run dev      # Serve http://localhost:8787/mcp
+npm run deploy   # Deploy to Cloudflare Workers
+```
+
+The generated server has no authentication. Once deployed, anyone who knows the URL can call its tools, so add authentication before you add tools that read or change private data.
 
 ### CLI reference
 
@@ -52,13 +67,21 @@ Options:
   -d, --description <description>  server description (default: "A Model
                                    Context Protocol server"; skips the
                                    description prompt)
+  -t, --template <template>        project template (choices: "stdio",
+                                   "cloudflare-workers", default: "stdio")
   -h, --help                       display help for command
+
+Templates:
+  stdio               Local server that a client starts as a process (default)
+  cloudflare-workers  Remote server on Cloudflare Workers, served at /mcp.
+                      It has no authentication: once deployed, anyone who
+                      knows the URL can call its tools.
 
 Interactive prompts (skipped when CI=true or CI=1):
   - Server name, only when --name is not given (default: basename of <directory>)
   - Description, only when --description is not given
     (default: "A Model Context Protocol server")
-  - Install for Claude.app, macOS and Windows only: adds
+  - Install for Claude.app, stdio template on macOS and Windows only: adds
     { "command": "node", "args": ["<absolute path>/build/index.js"] } under
     "mcpServers.<name>" in claude_desktop_config.json, asking before replacing
     an existing entry with the same name
@@ -73,6 +96,10 @@ When CI=true or CI=1:
 Notes:
   - The server name is used as the package.json "name" and "bin" key, the
     McpServer name in src/index.ts, and the Claude.app config key.
+  - With the cloudflare-workers template, the server name is also the Worker
+    name: up to 63 lowercase letters, digits and hyphens.
+  - The cloudflare-workers template needs Node.js 22.19 or later,
+    because Wrangler does.
   - Exits with code 1 if <directory> already exists or the files cannot be
     created. Failures of "npm install", git initialization or the Claude.app
     config update are reported but do not change the exit code.
@@ -81,6 +108,7 @@ Notes:
 Examples:
   $ npx create-mcp-tools my-server
   $ npx create-mcp-tools my-server --name my-server --description "My MCP server"
+  $ npx create-mcp-tools my-server --template cloudflare-workers
   $ npm create mcp-tools@latest my-server -- --name my-server
 
   With "npm create" / "npm init", put options after "--"; otherwise npm does
