@@ -2,7 +2,7 @@
 name: create-mcp-tools
 description: Scaffold a new TypeScript MCP (Model Context Protocol) server project with the create-mcp-tools CLI (`npx create-mcp-tools` / `npm create mcp-tools`). Use this skill whenever the user wants to create, bootstrap or scaffold a new MCP server, start a Node.js/TypeScript server that exposes MCP tools, resources or prompts, or asks how create-mcp-tools options, prompts or CI mode behave, even if they do not name the CLI.
 license: MIT
-compatibility: Requires Node.js ^18.17.0 || >=20.1.0, npm and git, plus network access to the npm registry.
+compatibility: Requires Node.js ^22.0.0 || ^24.0.0 || >=26.0.0, npm and git, plus network access to the npm registry.
 ---
 
 # create-mcp-tools
@@ -25,9 +25,8 @@ happen, run only after they approve, then verify the result.
 
 Check these before proposing a run. Each one maps to a concrete failure:
 
-- **Node.js `^18.17.0 || >=20.1.0`** (`node -v`). The CLI copies the template with
-  `fs.readdir(..., { recursive: true })`, added in v18.17.0 and v20.1.0 (never in v19). The CLI
-  refuses to start on other versions.
+- **Node.js `^22.0.0 || ^24.0.0 || >=26.0.0`** (`node -v`). End-of-life versions are not
+  supported, and the CLI refuses to start on them.
   The `cloudflare-workers` template needs Node.js 22.19 or later, because Wrangler does.
 - **npm** on `PATH`. The CLI runs `npm install` in the new directory.
 - **git** with a user identity (`git config user.name` and `git config user.email`). Without

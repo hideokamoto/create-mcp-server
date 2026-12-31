@@ -4,7 +4,7 @@ A command line tool for quickly scaffolding new MCP (Model Context Protocol) ser
 
 ## Requirements
 
-- Node.js `^18.17.0 || >=20.1.0`. The CLI copies the template with `fs.readdir(..., { recursive: true })`, which was added in Node.js v18.17.0 and v20.1.0; older versions would silently skip `src/index.ts`, so the CLI refuses to run on them.
+- Node.js `^22.0.0 || ^24.0.0 || >=26.0.0`. [End-of-life](https://nodejs.org/en/about/previous-releases) versions are not supported, and the CLI refuses to run on them.
 - `npm` (used to install the generated project's dependencies) and `git` (used to create the initial commit), unless you decline those steps.
 
 ## Getting Started
@@ -103,7 +103,7 @@ Notes:
   - Exits with code 1 if <directory> already exists or the files cannot be
     created. Failures of "npm install", git initialization or the Claude.app
     config update are reported but do not change the exit code.
-  - Requires Node.js ^18.17.0 || >=20.1.0.
+  - Requires Node.js ^22.0.0 || ^24.0.0 || >=26.0.0.
 
 Examples:
   $ npx create-mcp-tools my-server

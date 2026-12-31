@@ -29,11 +29,11 @@ test("the agent skill mentions no other Node.js range", () => {
 });
 
 test("isSupportedNodeVersion follows NODE_ENGINES_RANGE", () => {
-  // fs.readdir's `recursive` option exists from v18.17.0 and v20.1.0, never in v19.
-  for (const v of ["18.16.1", "19.9.0", "20.0.0", "16.20.2"]) {
+  // End-of-life release lines, including the odd-numbered 23 and 25, are rejected.
+  for (const v of ["16.20.2", "18.20.8", "20.20.2", "21.7.3", "23.11.1", "v25.9.0"]) {
     assert.equal(isSupportedNodeVersion(v), false, v);
   }
-  for (const v of ["18.17.0", "18.20.8", "20.1.0", "22.0.0", "v24.1.0"]) {
+  for (const v of ["22.0.0", "22.24.0", "v24.1.0", "26.0.0", "27.0.0"]) {
     assert.equal(isSupportedNodeVersion(v), true, v);
   }
 });
